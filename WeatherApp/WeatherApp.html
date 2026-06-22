@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(-45deg,#00c6ff,#0072ff,#6dd5ed,#2193b0);
+    background-size:400% 400%;
+    animation:gradientBG 12s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+    position:relative;
+}
+
+
+@keyframes gradientBG{
+    0%{
+        background-position:0% 50%;
+    }
+    50%{
+        background-position:100% 50%;
+    }
+    100%{
+        background-position:0% 50%;
+    }
+}
+
+.background{
+    position:absolute;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    top:0;
+    left:0;
+}
+
+.background span{
+    position:absolute;
+    display:block;
+    bottom:-150px;
+    background:rgba(255,255,255,0.15);
+    border-radius:50%;
+    animation:float 18s linear infinite;
+}
+
+.background span:nth-child(1){
+    left:10%;
+    width:80px;
+    height:80px;
+    animation-duration:18s;
+}
+
+.background span:nth-child(2){
+    left:25%;
+    width:60px;
+    height:60px;
+    animation-duration:15s;
+}
+
+.background span:nth-child(3){
+    left:45%;
+    width:100px;
+    height:100px;
+    animation-duration:22s;
+}
+
+.background span:nth-child(4){
+    left:65%;
+    width:70px;
+    height:70px;
+    animation-duration:17s;
+}
+
+.background span:nth-child(5){
+    left:85%;
+    width:90px;
+    height:90px;
+    animation-duration:20s;
+}
+
+.background span:nth-child(6){
+    left:95%;
+    width:50px;
+    height:50px;
+    animation-duration:13s;
+}
+
+@keyframes float{
+    0%{
+        transform:translateY(0) rotate(0deg);
+        opacity:0;
+    }
+    20%{
+        opacity:1;
+    }
+    100%{
+        transform:translateY(-120vh) rotate(360deg);
+        opacity:0;
+    }
+}
+
+.container{
+    width:380px;
+    padding:30px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.18);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.3);
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    text-align:center;
+    position:relative;
+    z-index:10;
+    color:white;
+}
+
+.logo h1{
+    font-size:34px;
+    margin-top:10px;
+}
+
+.logo{
+    margin-bottom:20px;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+    margin:20px 0;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:none;
+    outline:none;
+    border-radius:30px;
+    font-size:16px;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:30px;
+    background:#1565c0;
+    color:white;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#0d47a1;
+}
+
+#weather{
+    margin-top:25px;
+}
+
+#weather img{
+    width:120px;
+}
+
+.city{
+    font-size:30px;
+    font-weight:bold;
+}
+
+.temp{
+    font-size:55px;
+    font-weight:bold;
+}
+
+.desc{
+    font-size:20px;
+    text-transform:capitalize;
+    margin:10px 0;
+}
+
+.details{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+
+.box{
+    background:rgba(255,255,255,.2);
+    padding:12px;
+    width:30%;
+    border-radius:15px;
+}
+
+.box h3{
+    font-size:22px;
+}
+
+.box p{
+    font-size:14px;
+}
+</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <div class="logo">
+        🌤️
+        <h1>CloudX</h1>
+       
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="city" placeholder="Enter City Name">
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <div id="weather"></div>
+
+</div>
+
+<script >
+
+const API_KEY = "eb6e5beb1096ffbc5a1f21bf3d1fcd13";
+
+async function getWeather() {
+
+    const city = document.getElementById("city").value;
+
+    if (city === "") {
+        alert("Enter city name");
+        return;
+    }
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+
+    try {
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        console.log(data);
+
+        if (data.cod != 200) {
+            document.getElementById("weather").innerHTML =
+                `<h3>${data.message}</h3>`;
+            return;
+        }
+
+        document.getElementById("weather").innerHTML = `
+            <h2>${data.name}</h2>
+            <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png">
+         
+            <h3>${data.main.temp} °C</h3>
+            <p>${data.weather[0].description}</p>
+         
+            <p>Wind: ${data.wind.speed} km/h</p>
+        `;
+
+    } catch (error) {
+        console.log(error);
+        document.getElementById("weather").innerHTML =
+            "<h3>Network Error</h3>";
+    }
+}
+    </script>
+
+</body>
+</html>
